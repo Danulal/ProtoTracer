@@ -12,6 +12,7 @@
 #include "..\Sensors\ButtonHandler.h"
 #include "..\Sensors\BoopSensor.h"
 #include "..\Materials\NormalMaterial.h"
+#include "..\Materials\SpiralMaterial.h"
 
 #include "..\Materials\CombineMaterial.h"
 
@@ -27,17 +28,22 @@ private:
     GradientMaterial gNoiseMat = GradientMaterial(4, noiseSpectrum, 2.0f, false);
     SimplexNoise sNoise = SimplexNoise(1, &gNoiseMat);
     
-    RGBColor gradientSpectrum[2] = {RGBColor(255, 255, 0), RGBColor(255, 128, 0)};
+    RGBColor gradientSpectrum[2] = {RGBColor(0, 0, 255), RGBColor(0, 128, 255)};
     GradientMaterial gradientMat = GradientMaterial(2, gradientSpectrum, 350.0f, false);
     
     SimpleMaterial redMaterial = SimpleMaterial(RGBColor(255, 0, 0));
+
+    //Spiral Material
+    FunctionGenerator fGenMatBend = FunctionGenerator(FunctionGenerator::Sine, 0.8f, 0.9f, 6.7f);
+    RGBColor rainbowSpectrum[6] = {RGBColor(255, 0, 0), RGBColor(255, 255, 0), RGBColor(0, 255, 0), RGBColor(0, 255, 255), RGBColor(0, 0, 255), RGBColor(255, 0, 255)};
+    SpiralMaterial spiralMaterial = SpiralMaterial(6, rainbowSpectrum, 3.0f, 7.0f);
 
     //default face material with gradient + simplex noise
     Material* noiseMaterials[2] = {&gradientMat, &sNoise};
     CombineMaterial noiseMaterial = CombineMaterial(CombineMaterial::Lighten, 2, noiseMaterials);
 
     //for combining angry face with default material
-    Material* faceMaterials[2] = {&redMaterial, &noiseMaterial};
+    Material* faceMaterials[2] = {&spiralMaterial, &noiseMaterial};
     CombineMaterial faceMaterial = CombineMaterial(CombineMaterial::Replace, 2, faceMaterials);
 
     KeyFrameTrack blink = KeyFrameTrack(1, 0.0f, 1.0f, 10, KeyFrameTrack::Cosine);
@@ -46,8 +52,10 @@ private:
     FunctionGenerator fGenMatPos = FunctionGenerator(FunctionGenerator::Sine, -10.0f, 10.0f, 4.0f);
     FunctionGenerator fGenRotation = FunctionGenerator(FunctionGenerator::Sine, -30.0f, 30.0f, 2.6f);
     FunctionGenerator fGenScale = FunctionGenerator(FunctionGenerator::Sine, 3.0f, 8.0f, 4.2f);
+    FunctionGenerator fGenMatXMove = FunctionGenerator(FunctionGenerator::Sine, -2.0f, 2.0f, 7.3f);
+    FunctionGenerator fGenMatYMove = FunctionGenerator(FunctionGenerator::Sine, -2.0f, 2.0f, 9.7f);
 
-    MicrophoneSimple mic = MicrophoneSimple(22, 0.25f);
+    MicrophoneSimple mic = MicrophoneSimple(22, 0.4f);
     BoopSensor boop;
     bool talk = true;
 
@@ -69,7 +77,7 @@ private:
         eEA.AddParameter(pM.GetMorphWeightReference(NukudeFace::vrc_v_ih), NukudeFace::vrc_v_ih, 30, 0.0f, 1.0f);
         eEA.AddParameter(pM.GetMorphWeightReference(NukudeFace::vrc_v_pp), NukudeFace::vrc_v_pp, 30, 0.0f, 1.0f);
         
-        eEA.AddParameter(&colorMix, 99, 180, 0.0f, 1.0f);
+        eEA.AddParameter(&colorMix, 99, 360, 0.0f, 1.0f);
     }
 
     void LinkParameters(){
@@ -143,7 +151,6 @@ public:
 
         eEA.AddParameterFrame(NukudeFace::Anger, 1.0f);
         eEA.AddParameterFrame(NukudeFace::vrc_v_ee, 1.0f);
-        eEA.AddParameterFrame(99, 1.0f);
 
         talk = true;
     }
@@ -166,6 +173,7 @@ public:
 
         eEA.AddParameterFrame(NukudeFace::Surprised, 1.0f);
         eEA.AddParameterFrame(NukudeFace::vrc_v_aa, 1.0f);
+        eEA.AddParameterFrame(99, 1.0f);
 
         talk = true;
     }
@@ -230,16 +238,19 @@ public:
         uint8_t mode = ButtonHandler::GetValue();//change by button press
 
         if (isBooped){
-            Angry();
+            Surprised();
         }
         else{
             if (mode == 0) Default();
-            else if (mode == 1) Surprised();
+            else if (mode == 1) Angry();
             else if (mode == 2) Doubt();
             else if (mode == 3) Frown();
             else if (mode == 4) LookUp();
             else Sad();
         }
+
+        pM.SetMorphWeight(NukudeFace::BiggerNose, 1.0f);
+        pM.SetMorphWeight(NukudeFace::MoveEye, 1.0f);
 
         UpdateKeyFrameTracks();
 
@@ -247,8 +258,8 @@ public:
         eEA.Update();
         pM.Update();
         
-        float x = sinf(ratio * 3.14159f / 180.0f * 360.0f * 2.0f) * 3.0f;
-        float y = cosf(ratio * 3.14159f / 180.0f * 360.0f * 3.0f) * 3.0f;
+        float x = fGenMatXMove.Update();
+        float y = fGenMatYMove.Update();
         
         float linSweep = ratio > 0.5f ? 1.0f - ratio : ratio;
         float sShift = linSweep * 0.002f + 0.005f;
@@ -258,11 +269,15 @@ public:
         sNoise.SetScale(Vector3D(sShift, sShift, sShift));
         sNoise.SetZPosition(x * 4.0f);
         
+        spiralMaterial.SetBend(fGenMatBend.Update());
+        spiralMaterial.SetRotationAngle((1.0f - ratio) * 360.0f);
+        spiralMaterial.SetPositionOffset(Vector2D(0.0f, 75.0f));
+        
         faceMaterial.SetFirstLayerOpacity(colorMix);
         
         pM.GetObject()->GetTransform()->SetRotation(Vector3D(0.0f, 0.0f, 0.0f));
         pM.GetObject()->GetTransform()->SetPosition(Vector3D(170.0f + x, 10.0f + y, 600.0f));
-        pM.GetObject()->GetTransform()->SetScale(Vector3D(-1.0f, 0.6f, 0.7f));
+        pM.GetObject()->GetTransform()->SetScale(Vector3D(-1.0f, 0.625f, 0.7f));
 
         pM.GetObject()->UpdateTransform();
     }
