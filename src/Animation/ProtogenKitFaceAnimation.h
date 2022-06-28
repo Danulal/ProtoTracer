@@ -121,6 +121,9 @@ public:
         pM.GetObject()->SetMaterial(&faceMaterial);
 
         MenuButtonHandler::Initialize(0, 7, 1000);//7 is number of faces
+
+        MicrophoneFourier::Initialize(A8, 8000, 50.0f, 120.0f);//8KHz sample rate, 50dB min, 120dB max
+        
         boop.Initialize(5);
 
         background.GetObject()->SetMaterial(&sA);

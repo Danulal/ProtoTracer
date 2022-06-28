@@ -2,7 +2,6 @@
 
 #include "..\Material.h"
 #include "..\GradientMaterial.h"
-#include "..\..\Sensors\MicrophoneFourier_MAX9814.h"
 #include "..\..\Controls\BouncePhysics.h"
 
 class SpectrumAnalyzer : public Material {
@@ -26,7 +25,7 @@ private:
     Material* material;
 
 public:
-    SpectrumAnalyzer(uint8_t pin, Vector2D size, Vector2D offset, bool bounce = false, bool flipY = false, bool mirrorY = false){
+    SpectrumAnalyzer(Vector2D size, Vector2D offset, bool bounce = false, bool flipY = false, bool mirrorY = false){
         this->size = size.Divide(2.0f);
         this->offset = offset;
         this->mirrorY = mirrorY;
@@ -39,8 +38,6 @@ public:
                 bPhy[i] = new BouncePhysics(35.0f, 15.0f);
             }
         }
-
-        MicrophoneFourier::Initialize(pin, 8000, 50.0f, 120.0f);// 10KHz sample rate, 30dB min, 90dB max
     }
 
     ~SpectrumAnalyzer(){
