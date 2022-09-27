@@ -51,12 +51,6 @@ public:
     void Display() override {
         matrix.setBrightness(brightness);
 
-        for (int i = 0; i < 2048; i++){
-            if (camPixels.GetPixel(i)->Color.R == 0 && camPixels.GetPixel(i)->Color.G == 0 && camPixels.GetPixel(i)->Color.B == 0){
-                camPixels.GetPixel(i)->Color = camPixels.GetPixel(i)->Color.Add(16);
-            }
-        }
-
         for (uint16_t y = 0; y < 32; y++) {
             for (uint16_t x = 0; x < 64; x++){
                 uint16_t pixelNum = y * 64 + x;
