@@ -131,7 +131,7 @@ private:
         materialAnimator.AddMaterial(Material::Replace, &redMaterial, 40, 0.0f, 1.0f);//layer 6
         materialAnimator.AddMaterial(Material::Replace, &blueMaterial, 40, 0.0f, 1.0f);//layer 7
         materialAnimator.AddMaterial(Material::Replace, &rainbowSpiral, 40, 0.0f, 1.0f);//layer 8
-        materialAnimator.AddMaterial(Material::Lighten, &rainbowNoise, 40, 0.35f, 1.0f);//layer 9
+        materialAnimator.AddMaterial(Material::Add, &rainbowNoise, 40, 0.5f, 1.0f);//layer 9
 
         backgroundMaterial.SetBaseMaterial(Material::Add, Menu::GetMaterial());
         backgroundMaterial.AddMaterial(Material::Add, &sA, 20, 0.0f, 1.0f);
@@ -263,8 +263,8 @@ public:
 
     void Update(float ratio) override {
         if(!mirror){
-            gradientSpectrum[0].SetColor(253, 253, 251);
-            gradientSpectrum[1].SetColor(0, 80, 175);
+            gradientSpectrum[0].SetColor(255, 175, 175);
+            gradientSpectrum[1].SetColor(255, 55, 225);
             gradientMat.UpdateRGB();
 
             pM.Reset();
@@ -348,8 +348,8 @@ public:
             pM.GetObject()->UpdateTransform();
         }
         else{
-            gradientSpectrum[0].SetColor(253, 253, 251);
-            gradientSpectrum[1].SetColor(175, 40, 120);
+            gradientSpectrum[0].SetColor(255, 175, 175);
+            gradientSpectrum[1].SetColor(255, 55, 225);
             gradientMat.UpdateRGB();
         }
     }
