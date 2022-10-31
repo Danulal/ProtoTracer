@@ -4,6 +4,7 @@
 #include "KeyFrameTrack.h"
 #include "EasyEaseAnimator.h"
 #include "..\Objects\Background.h"
+#include "..\Objects\LEDStripBackground.h"
 #include "..\Morph\NukudeFace.h"
 #include "..\Render\Scene.h"
 #include "..\Signals\FunctionGenerator.h"
@@ -24,10 +25,11 @@
 
 #include "..\Sensors\MicrophoneFourier_MAX9814.h"
 
-class ProtogenHUB75Animation : public Animation<2> {
+class ProtogenHUB75Animation : public Animation<3> {
 private:
     NukudeFace pM;
     Background background;
+    LEDStripBackground ledStripBackground;
     EasyEaseAnimator<21> eEA = EasyEaseAnimator<21>(EasyEaseInterpolation::Overshoot, 1.0f, 0.35f);
     
     //Materials
@@ -232,6 +234,7 @@ public:
     ProtogenHUB75Animation() {
         scene.AddObject(pM.GetObject());
         scene.AddObject(background.GetObject());
+        scene.AddObject(ledStripBackground.GetObject());
 
         LinkEasyEase();
         LinkParameters();
@@ -242,6 +245,7 @@ public:
 
         pM.GetObject()->SetMaterial(&materialAnimator);
         background.GetObject()->SetMaterial(&backgroundMaterial);
+        ledStripBackground.GetObject()->SetMaterial(&materialAnimator);
 
         boop.Initialize(5);
 
