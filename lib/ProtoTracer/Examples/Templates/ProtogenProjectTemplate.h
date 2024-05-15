@@ -111,6 +111,7 @@ private:
     SimpleMaterial yellowMaterial = SimpleMaterial(RGBColor(255, 255, 0)); ///< Solid yellow material.
     SimpleMaterial purpleMaterial = SimpleMaterial(RGBColor(255, 0, 255)); ///< Solid purple material.
     SimpleMaterial blackMaterial  = SimpleMaterial(RGBColor(0, 0, 0));     ///< Solid black material.
+    SimpleMaterial roseMaterial = SimpleMaterial(RGBColor(255, 150, 255)); ///< Solid rose material
     
     /**
      * @brief Gradient used for color transitions.
@@ -226,6 +227,7 @@ protected:
         CPURPLE,            ///< Purple color.
         CRED,               ///< Red color.
         CBLUE,              ///< Blue color.
+        CPINK,              ///< Pink color.
         CRAINBOW,           ///< Rainbow spiral.
         CRAINBOWNOISE,      ///< Flow noise (rainbow noise).
         CHORIZONTALRAINBOW, ///< Horizontal rainbow effect.

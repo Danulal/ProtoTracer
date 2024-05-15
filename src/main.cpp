@@ -49,7 +49,6 @@
 void setup() {
     Serial.begin(115200); ///< Initializes the serial port for debugging.
     Serial.println("\nStarting...");
-
     #ifndef PROJECT_VERIFY_HARDWARE
     project.Initialize(); ///< Initializes the selected project.
     delay(100); ///< Ensures stability after initialization.
@@ -61,7 +60,14 @@ void setup() {
         HardwareTest::TestHUD(); ///< Tests the HUD (Head-Up Display) functionality.
     }
     #endif
+    
+    project.Initialize();
+    delay(100);
 }
+
+unsigned long currentMillis = 0;
+unsigned long prevMillis = 0;
+uint8_t color = 1;
 
 /**
  * @brief Arduino main loop function, animates, renders, and updates the selected project.
@@ -69,6 +75,22 @@ void setup() {
  * If PROJECT_VERIFY_HARDWARE is defined, this function is disabled.
  */
 void loop() {
+
+    currentMillis = millis();
+
+    if(currentMillis - prevMillis >= 2000) {
+        prevMillis = currentMillis;
+        
+        if (color >= 10){
+            color = 1;
+        } else {
+            color++;
+        }
+        Serial.println(color);
+    }
+
+    project.SelectColor(color);
+
     #ifndef PROJECT_VERIFY_HARDWARE
     float ratio = (float)(millis() % 5000) / 5000.0f; ///< Calculates animation ratio based on time.
 

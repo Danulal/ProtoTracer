@@ -27,6 +27,7 @@ void ProtogenProject::SetMaterialLayers(){
     materialAnimator.AddMaterial(Material::Replace, &sA, 20, 0.0f, 1.0f);
     materialAnimator.AddMaterial(Material::Replace, &aRG, 20, 0.0f, 1.0f);
     materialAnimator.AddMaterial(Material::Replace, &oSC, 20, 0.0f, 1.0f);
+    materialAnimator.AddMaterial(Material::Replace, &roseMaterial, 40, 0.0f, 1.0f); // layer 10
 
     backgroundMaterial.SetBaseMaterial(Material::Add, Menu::GetMaterial());
     backgroundMaterial.AddMaterial(Material::Replace, &yellowMaterial, 40, 0.0f, 1.0f);//layer 1
@@ -360,7 +361,10 @@ void ProtogenProject::AddMaterialFrame(Color color, float opacity){
             materialAnimator.AddMaterialFrame(redMaterial, opacity);
             break;
         case CBLUE:
-            materialAnimator.AddMaterialFrame(blueMaterial, opacity);
+            materialAnimator.AddMaterialFrame(blueMaterial, 0.8f);
+            break;
+        case CPINK:
+            materialAnimator.AddMaterialFrame(roseMaterial, 0.8f);
             break;
         case CRAINBOW:
             materialAnimator.AddMaterialFrame(rainbowSpiral, opacity);
