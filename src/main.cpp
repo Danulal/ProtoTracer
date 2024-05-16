@@ -18,6 +18,7 @@
  */
 
 #include "Examples/UserConfiguration.h"
+#include "..\lib\ProtoTracer\ExternalDevices\InputDevices\ButtonHandler.h"
 
 #if defined(PROJECT_PROTOGEN_HUB75)
     #include "Examples/Protogen/ProtogenHUB75Project.h"
@@ -46,6 +47,12 @@
  *
  * If PROJECT_VERIFY_HARDWARE is defined, runs continuous hardware testing.
  */
+//#include "Examples\Commissions\UnicornZhenjaAnimation.h"
+#include "Examples\Protogen\ProtogenHUB75Project.h"
+//#include "Examples\VerifyEngine.h"
+
+ProtogenHUB75Project project;
+
 void setup() {
     Serial.begin(115200); ///< Initializes the serial port for debugging.
     Serial.println("\nStarting...");
@@ -60,6 +67,8 @@ void setup() {
         HardwareTest::TestHUD(); ///< Tests the HUD (Head-Up Display) functionality.
     }
     #endif
+    
+    pinMode(14, INPUT_PULLDOWN);
     
     project.Initialize();
     delay(100);
@@ -99,4 +108,21 @@ void loop() {
     project.Display(); ///< Displays the rendered frame.
     project.PrintStats(); ///< Outputs debugging and performance statistics.
     #endif
+
+    // project.CustomColor(customMaterial);
+    // project.SelectColor(9);
+
+    // ButtonHandler::Initialize(14, 100, 100);
+     
+    project.SelectColor(5); // Set white color
+
+    float ratio = (float)(millis() % 5000) / 5000.0f;
+
+    project.Animate(ratio); 
+
+    project.Render();
+
+    project.Display();
+
+    project.PrintStats();
 }
