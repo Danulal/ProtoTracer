@@ -76,7 +76,6 @@ void setup() {
 
 unsigned long currentMillis = 0;
 unsigned long prevMillis = 0;
-uint8_t color = 1;
 
 /**
  * @brief Arduino main loop function, animates, renders, and updates the selected project.
@@ -87,18 +86,12 @@ void loop() {
 
     currentMillis = millis();
 
-    if(currentMillis - prevMillis >= 2000) {
+    if(currentMillis - prevMillis >= 2000) { // timer thingy that does something every 2 seconds
         prevMillis = currentMillis;
-        
-        if (color >= 10){
-            color = 1;
-        } else {
-            color++;
-        }
-        Serial.println(color);
+
     }
 
-    project.SelectColor(color);
+    project.CustomFaceColor(RGBColor(0, 255, 150));
 
     #ifndef PROJECT_VERIFY_HARDWARE
     float ratio = (float)(millis() % 5000) / 5000.0f; ///< Calculates animation ratio based on time.
@@ -116,13 +109,4 @@ void loop() {
      
     project.SelectColor(5); // Set white color
 
-    float ratio = (float)(millis() % 5000) / 5000.0f;
-
-    project.Animate(ratio); 
-
-    project.Render();
-
-    project.Display();
-
-    project.PrintStats();
 }

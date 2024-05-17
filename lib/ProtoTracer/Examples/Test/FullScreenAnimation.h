@@ -10,7 +10,7 @@
 #include "../../Materials/CombineMaterial.h"
 #include "../../Materials/Animated/SpectrumAnalyzer.h"
 
-//#include "Flash\ImageSequences\Rainbow.h"
+//#include "Flash/ImageSequences/Rainbow.h"
 
 class FullScreenAnimation : public Animation<1>{
 private:
