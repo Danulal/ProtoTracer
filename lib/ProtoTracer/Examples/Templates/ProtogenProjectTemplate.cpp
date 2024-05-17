@@ -28,6 +28,7 @@ void ProtogenProject::SetMaterialLayers(){
     materialAnimator.AddMaterial(Material::Replace, &aRG, 20, 0.0f, 1.0f);
     materialAnimator.AddMaterial(Material::Replace, &oSC, 20, 0.0f, 1.0f);
     materialAnimator.AddMaterial(Material::Replace, &roseMaterial, 40, 0.0f, 1.0f); // layer 10
+    materialAnimator.AddMaterial(Material::Replace, &customMaterial, 40, 0.0f, 1.0f); // layer 11 for custom color
 
     backgroundMaterial.SetBaseMaterial(Material::Add, Menu::GetMaterial());
     backgroundMaterial.AddMaterial(Material::Replace, &yellowMaterial, 40, 0.0f, 1.0f);//layer 1
@@ -340,6 +341,18 @@ void ProtogenProject::AddMaterial(Material::Method method, Material* material, u
     materialAnimator.AddMaterial(method, material, frames, minOpacity, maxOpacity);
 }
 
+void ProtogenProject::SetCustomColor(RGBColor color)
+{
+    customMaterial = color;
+    materialAnimator.AddMaterialFrame(customMaterial, 0.8f);
+}
+
+void ProtogenProject::SetCustomColor(RGBColor color)
+{
+    customMaterial = color;
+    materialAnimator.AddMaterialFrame(customMaterial, 0.8f);
+}
+
 void ProtogenProject::AddMaterialFrame(Color color, float opacity){
     switch(color){
         case CYELLOW:
@@ -361,10 +374,10 @@ void ProtogenProject::AddMaterialFrame(Color color, float opacity){
             materialAnimator.AddMaterialFrame(redMaterial, opacity);
             break;
         case CBLUE:
-            materialAnimator.AddMaterialFrame(blueMaterial, 0.8f);
+            materialAnimator.AddMaterialFrame(blueMaterial, opacity);
             break;
         case CPINK:
-            materialAnimator.AddMaterialFrame(roseMaterial, 0.8f);
+            materialAnimator.AddMaterialFrame(roseMaterial, opacity);
             break;
         case CRAINBOW:
             materialAnimator.AddMaterialFrame(rainbowSpiral, opacity);

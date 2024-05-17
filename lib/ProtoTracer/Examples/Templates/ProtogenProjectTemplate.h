@@ -112,10 +112,12 @@ private:
     SimpleMaterial purpleMaterial = SimpleMaterial(RGBColor(255, 0, 255)); ///< Solid purple material.
     SimpleMaterial blackMaterial  = SimpleMaterial(RGBColor(0, 0, 0));     ///< Solid black material.
     SimpleMaterial roseMaterial = SimpleMaterial(RGBColor(255, 150, 255)); ///< Solid rose material
+    SimpleMaterial customMaterial = SimpleMaterial(RGBColor(100, 100, 100)); 
     
     /**
      * @brief Gradient used for color transitions.
-     */
+     */    
+
     RGBColor gradientSpectrum[2] = {RGBColor(255, 0, 0), RGBColor(255, 0, 0)};
     GradientMaterial<2> gradientMat = GradientMaterial<2>(gradientSpectrum, 350.0f, false);
 
@@ -519,6 +521,7 @@ protected:
      * @param opacity The target opacity.
      */
     void AddBackgroundMaterialFrame(Material& material, float opacity = 1.0f);
+    void SetCustomColor(RGBColor color);
 
     /**
      * @brief Enables the Spectrum Analyzer on the face, updating offsets and calling callbacks.
