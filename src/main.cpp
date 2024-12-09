@@ -49,9 +49,18 @@
  */
 //#include "Examples\Commissions\UnicornZhenjaAnimation.h"
 #include "Examples\Protogen\ProtogenHUB75Project.h"
-//#include "Examples\VerifyEngine.h"
+//#include "Examples/VerifyEngine.h"
+#include "../lib/ProtoTracer/Controller/HUB75Controller.h"
+
+#include "Utils/Bluetooth.hpp"
+
+//#include "Examples/Commissions/ArrowAnimation.h"
+//#include "../lib/ProtoTracer/Examples/Protogen/BetaProject.h"
 
 ProtogenHUB75Project project;
+DanulalProto::Utils::BluetoothController bluetooth;
+
+Menu menu;
 
 void setup() {
     Serial.begin(115200); ///< Initializes the serial port for debugging.
@@ -71,6 +80,7 @@ void setup() {
     pinMode(14, INPUT_PULLDOWN);
     
     project.Initialize();
+
     delay(100);
 }
 
@@ -83,30 +93,26 @@ unsigned long prevMillis = 0;
  * If PROJECT_VERIFY_HARDWARE is defined, this function is disabled.
  */
 void loop() {
+    bluetooth.run();
 
-    currentMillis = millis();
-
-    if(currentMillis - prevMillis >= 2000) { // timer thingy that does something every 2 seconds
-        prevMillis = currentMillis;
-
+    if (bluetooth.getMenuOverride()) { // check if menu gets overriden by phone
+        if(bluetooth.getGayMode()) {
+            project.SelectColor(9);
+        } else {
+            project.CustomFaceColor(bluetooth.getColor());
+        }
     }
 
-    project.CustomFaceColor(RGBColor(0, 255, 150));
+    float ratio = (float)(millis() % 5000) / 5000.0f;
 
-    #ifndef PROJECT_VERIFY_HARDWARE
-    float ratio = (float)(millis() % 5000) / 5000.0f; ///< Calculates animation ratio based on time.
+    
+    
+    project.Animate(ratio); 
 
-    project.Animate(ratio); ///< Animates the project based on the current ratio.
-    project.Render(); ///< Renders the project's scene.
-    project.Display(); ///< Displays the rendered frame.
-    project.PrintStats(); ///< Outputs debugging and performance statistics.
-    #endif
 
-    // project.CustomColor(customMaterial);
-    // project.SelectColor(9);
+    project.Render();
 
-    // ButtonHandler::Initialize(14, 100, 100);
-     
-    project.SelectColor(5); // Set white color
+    project.Display();
 
+    // project.PrintStats();
 }
