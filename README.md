@@ -1,3 +1,7 @@
+# This is a Fork of ProtoTracer
+containing additions like an [bluetooth android app](https://github.com/Danulal/Protogen-Bluetooth-App) integration, and a way of setting the color with an RGB code
+This is meant to be used with the HUB75 Panels, a Teensy 4.0, the Smartmatrix shield, and a bluetooth module like the HC-06
+
 # ProtoTracer: 3D Rendering and Animation Engine
 
 ProtoTracer is a real-time 3D rendering and animation engine designed for microcontrollers. While it has broad applicability, this is a project made for free and it will be down to you to customize support for other hardware other than the examples provided. Support for other microcontrollers may be possible through custom implementations, but users should be prepared to develop their own adaptations if working with platforms other than the Teensy 4/4.1.
