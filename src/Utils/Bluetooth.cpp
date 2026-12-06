@@ -1,11 +1,11 @@
 #include "Bluetooth.hpp"
 #include <EEPROM.h>
 
-Menu menu;
+// Menu menu;
 
 namespace DanulalProto::Utils
 {
-    BluetoothController::BluetoothController() 
+    void BluetoothController::begin() 
     {
         Serial4.begin(9600); // Start Bluetooth Serial
     }

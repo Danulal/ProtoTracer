@@ -341,14 +341,7 @@ void ProtogenProject::AddMaterial(Material::Method method, Material* material, u
     materialAnimator.AddMaterial(method, material, frames, minOpacity, maxOpacity);
 }
 
-void ProtogenProject::SetCustomColor(RGBColor color)
-{
-    customMaterial = color;
-    materialAnimator.AddMaterialFrame(customMaterial, 0.8f);
-}
-
-void ProtogenProject::SetCustomColor(RGBColor color)
-{
+void ProtogenProject::SetCustomColor(RGBColor color) {
     customMaterial = color;
     materialAnimator.AddMaterialFrame(customMaterial, 0.8f);
 }

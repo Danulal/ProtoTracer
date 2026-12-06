@@ -7,8 +7,9 @@ namespace DanulalProto::Utils
     class BluetoothController
     {
     public:
-        BluetoothController();
+        BluetoothController() = default;
 
+        void begin();
         void run();
 
         RGBColor getColor() { return RGBColor(colorR, colorG, colorB); }

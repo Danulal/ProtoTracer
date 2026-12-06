@@ -18,7 +18,21 @@
  */
 
 #include "Examples/UserConfiguration.h"
-#include "..\lib\ProtoTracer\ExternalDevices\InputDevices\ButtonHandler.h"
+#include "Utils/Bluetooth.hpp"
+
+#include <EEPROM.h>
+#include <Adafruit_APDS9960.h>
+#include <Wire.h>
+
+DanulalProto::Utils::BluetoothController bluetooth;
+
+Adafruit_APDS9960 boopSensor = Adafruit_APDS9960();
+uint8_t proximity_data = 0;
+bool booped = false;
+
+RGBColor color;
+RGBColor BTcolor;
+
 
 #if defined(PROJECT_PROTOGEN_HUB75)
     #include "Examples/Protogen/ProtogenHUB75Project.h"
@@ -47,36 +61,10 @@
  *
  * If PROJECT_VERIFY_HARDWARE is defined, runs continuous hardware testing.
  */
-//#include "Examples\Commissions\UnicornZhenjaAnimation.h"
-#include "Examples\Protogen\ProtogenHUB75Project.h"
-//#include "Examples/VerifyEngine.h"
-#include "../lib/ProtoTracer/Controller/HUB75Controller.h"
-
-#include "Utils/Bluetooth.hpp"
-
-#include <EEPROM.h>
-#include <SparkFun_APDS9960.h>
-#include <Wire.h>
-
-//#include "Examples/Commissions/ArrowAnimation.h"
-//#include "../lib/ProtoTracer/Examples/Protogen/BetaProject.h"
-
-ProtogenHUB75Project project;
-DanulalProto::Utils::BluetoothController bluetooth;
-
-#include "../lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h"
-Menu menu;
-
-SparkFun_APDS9960 boopSensor = SparkFun_APDS9960();
-uint8_t proximity_data = 0;
-bool booped = false;
-
-RGBColor color;
-RGBColor BTcolor;
-
 void setup() {
     Serial.begin(115200); ///< Initializes the serial port for debugging.
     Serial.println("\nStarting...");
+
     #ifndef PROJECT_VERIFY_HARDWARE
     project.Initialize(); ///< Initializes the selected project.
     delay(100); ///< Ensures stability after initialization.
@@ -88,28 +76,21 @@ void setup() {
         HardwareTest::TestHUD(); ///< Tests the HUD (Head-Up Display) functionality.
     }
     #endif
-    
-    pinMode(14, INPUT_PULLDOWN);
-    
-    project.Initialize();
+    bluetooth.begin();
 
-    if ( boopSensor.init() ) {
+    pinMode(14, INPUT_PULLDOWN);
+
+    if ( boopSensor.begin() ) {
         Serial.println(F("APDS-9960 initialization complete"));
     } else {
         Serial.println(F("Something went wrong during APDS-9960 init!"));
     }
 
-      // Adjust the Proximity sensor gain
-    if ( !boopSensor.setProximityGain(PGAIN_2X) ) {
-        Serial.println(F("Something went wrong trying to set PGAIN"));
-    }
+    // Adjust Proximity sensor gain
+    boopSensor.setProxGain(APDS9960_PGAIN_2X);
 
     // Start running the APDS-9960 proximity sensor (no interrupts)
-    if ( boopSensor.enableProximitySensor(false) ) {
-        Serial.println(F("Proximity sensor is now running"));
-    } else {
-        Serial.println(F("Something went wrong during sensor init!"));
-    }
+    boopSensor.enableProximity();
 
     color.R = EEPROM.read(15);
     color.G = EEPROM.read(16);
@@ -118,8 +99,9 @@ void setup() {
     delay(100);
 }
 
-unsigned long currentMillis = 0;
-unsigned long prevMillis = 0;
+// timer variables
+// unsigned long currentMillis = 0;
+// unsigned long prevMillis = 0;
 
 /**
  * @brief Arduino main loop function, animates, renders, and updates the selected project.
@@ -127,27 +109,40 @@ unsigned long prevMillis = 0;
  * If PROJECT_VERIFY_HARDWARE is defined, this function is disabled.
  */
 void loop() {
+    #ifndef PROJECT_VERIFY_HARDWARE
+    float ratio = (float)(millis() % 5000) / 5000.0f; ///< Calculates animation ratio based on time.
+
+    project.Animate(ratio); ///< Animates the project based on the current ratio.
+    project.Render(); ///< Renders the project's scene.
+    project.Display(); ///< Displays the rendered frame.
+    project.PrintStats(); ///< Outputs debugging and performance statistics.
+    #endif
+
     bluetooth.run();
 
     BTcolor = bluetooth.getColor();
 
-    if(bluetooth.getMenuButton()) { // faking the menu button
+    // faking the menu button through the bluetooth app
+    if (bluetooth.getMenuButton()) {
         digitalWrite(23, LOW);
     } else {
         digitalWrite(23, HIGH);
     }
 
-    if ( boopSensor.readProximity(proximity_data) && menu.UseBoopSensor() ) { // proximity sensor custom implementation
+    
+    proximity_data = boopSensor.readProximity();
+
+    if (Menu::UseBoopSensor() ) { // proximity sensor custom implementation
         if (proximity_data > 18) { // distance for triggering boop
             booped = true;
         } else {
             booped = false;
         }
-    } else if (!menu.UseBoopSensor()) {
+    } else if (!Menu::UseBoopSensor()) {
         booped = false;
     }
 
-    if(!(BTcolor.R == 0 && BTcolor.G == 0 && BTcolor.B == 0)) {
+    if(!(BTcolor.R == 0 && BTcolor.G == 0 && BTcolor.B == 0)) { // set color to bt color
         color = BTcolor;
     }
 
@@ -169,16 +164,6 @@ void loop() {
         }
     }
     if(booped) {
-        project.SelectFace(8);
+        project.SelectFace(8); // face 8 if booped
     }
-
-    float ratio = (float)(millis() % 5000) / 5000.0f;
-
-    project.Animate(ratio); 
-
-    project.Render();
-
-    project.Display();
-
-    project.PrintStats();
 }
